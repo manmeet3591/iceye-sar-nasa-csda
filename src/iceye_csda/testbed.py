@@ -134,10 +134,18 @@ def _nwis_series(service, site, param, stat, start, end, s):
               "endDT": end, "siteStatus": "all"}
     if stat:
         params["statCd"] = stat
-    r = s.get(f"{NWIS}/{service}/", timeout=300, params=params)
-    if r.status_code == 404:
-        return pd.Series(dtype=float)
-    r.raise_for_status()
+    for attempt in range(4):                  # USGS sometimes drops long responses
+        try:
+            r = s.get(f"{NWIS}/{service}/", timeout=300, params=params)
+            if r.status_code == 404:
+                return pd.Series(dtype=float)
+            r.raise_for_status()
+            break
+        except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError, requests.Timeout):
+            if attempt == 3:
+                raise
+            import time
+            time.sleep(5 * (attempt + 1))
     vals = {}
     for ts in r.json()["value"]["timeSeries"]:
         nodata = ts["variable"].get("noDataValue")

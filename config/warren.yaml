@@ -86,3 +86,11 @@ phase4:
 # Phase 5: daily flood maps from the Barren River gauge + 1 m lidar
 phase5:
   valid_km: 6               # agreement with Sentinel-1 holds within this distance of the gauge
+
+# Phase 6: daily maps along the whole Barren River in the county
+phase6:
+  upstream_gauge: "03313000"     # Barren River near Finney (below Barren River Lake)
+  downstream_gauge: "03315500"   # Green River at Lock 4, Woodbury (just below the Barren's mouth)
+  fit_min_bg_ft: 15              # gauge diagnostic: fit on hours with Bowling Green >= this
+  segment_km: 10                 # river segments processed (and offset-calibrated) separately
+  min_sar_cells: 200             # a segment needs this many Sentinel-1 water cells for its own offset
